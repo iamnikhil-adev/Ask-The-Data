@@ -35,6 +35,7 @@
   },
   "description": "Ask databases questions in plain English. Generate safe, schema-aware SQL with an LLM and execute it locally in the browser with DuckDB-WASM.",
   "author": "Nikhil Chandwani",
+  "license": "MIT",
   "keywords": [
     "natural-language-to-sql",
     "text-to-sql",

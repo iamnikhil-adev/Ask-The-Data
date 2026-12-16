@@ -21,6 +21,8 @@
   <img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript" alt="TypeScript" />
   <img src="https://img.shields.io/badge/DuckDB-WASM-fff000?logo=duckdb&logoColor=111111" alt="DuckDB WASM" />
   <img src="https://img.shields.io/badge/AI-Gemini%20%2B%20Groq-8b5cf6" alt="Gemini and Groq" />
+  <img src="https://img.shields.io/badge/accuracy-82.5%25%20on%2040%20questions-1f5a46" alt="82.5% first-try accuracy" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-ff5d8f" alt="MIT licence" /></a>
   <a href="https://github.com/iamnikhil-adev/ask-the-data/actions/workflows/ci.yml"><img src="https://github.com/iamnikhil-adev/ask-the-data/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
 </p>
 
@@ -36,9 +38,47 @@
 
 [**Open Ask the Data**](https://ask-the-data-omega.vercel.app) and try one of the suggested questions, or upload a CSV of your own.
 
+<p align="center">
+  <img src="docs/screenshots/hero.png" alt="Ask the Data home screen with the question box and suggested questions" width="100%" />
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/result.png" alt="Generated SQL, result table and chart" /><br /><sub><b>Ask, read the SQL, see the answer.</b> The query, a result table and a chart appear together, and the SQL is editable.</sub></td>
+    <td width="50%"><img src="docs/screenshots/accuracy.png" alt="Accuracy section showing 83% and per-difficulty bars" /><br /><sub><b>Accuracy is on the page.</b> 40 hand-checked questions, scored by comparing result rows.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/splash.png" alt="Animated splash screen" /><br /><sub><b>Splash screen.</b> The wordmark rises while a bar fills, then the screen lifts away.</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/mobile.png" alt="Mobile layout" width="48%" /><br /><sub><b>Built for phones too.</b> One column, large tap targets, reduced-motion support.</sub></td>
+  </tr>
+</table>
+
+### At a glance
+
+| | |
+|---|---|
+| **Questions in the benchmark** | 40, with hand-written reference SQL |
+| **First-try accuracy** | **82.5%** (33 of 40) |
+| **Tables / rows in the sample data** | 11 tables, 15,607 rows (Chinook) |
+| **Repair attempts per question** | up to 2 |
+| **Where SQL runs** | Your browser (DuckDB-WASM) |
+| **Cost to run** | Free-tier models, no database server |
+
+## ✦ Architecture
+
 ![Ask the Data architecture](docs/assets/architecture.svg)
 
-*The model writes the query; DuckDB-WASM executes it in the browser. Your uploaded CSV rows do not need to leave your device.*
+```mermaid
+flowchart LR
+    U([You]) -->|question or CSV| B[Browser<br/>Next.js + DuckDB-WASM]
+    B -->|question + schema only| A[/api/sql route/]
+    A --> M{{Gemini Flash-Lite<br/>then Flash, then Groq}}
+    M -->|JSON: SQL, explanation, chart| A
+    A -->|guarded SQL| B
+    B -->|runs locally| D[(Parquet tables<br/>and your CSV)]
+    D --> R[Table + chart + editable SQL]
+    R --> U
+```
 
 ## ✦ What is Ask the Data?
 
@@ -69,7 +109,7 @@ You can also upload a CSV and ask questions about that file. The uploaded rows s
 | **Bring your own CSV** | Upload a CSV (up to 20 MB) and query it as the `uploaded` table. |
 | **Schema explorer** | Expand the database panel to inspect available tables, columns, and row counts. |
 | **Question history** | Keeps the last 10 questions in browser local storage so you can run them again. |
-| **Light and dark themes** | Includes a persistent theme switch with an animated circular transition. |
+| **Designed look** | A sage-and-plum theme with a splash screen, scroll-linked effects and a shimmer loading state. |
 | **Responsive interface** | Designed to work on narrow screens as well as desktop layouts, with reduced-motion support. |
 | **Demo mode** | Without an AI key, the app still returns a clearly labelled fixed example so the interface can be explored. |
 
@@ -83,6 +123,35 @@ You can also upload a CSV and ask questions about that file. The uploaded rows s
 4. **Check.** The SQL guard validates the query on the server and again in the browser. Only one read-only `SELECT` or `WITH` statement is accepted.
 5. **Execute.** DuckDB-WASM runs the query locally against the loaded Parquet tables or your uploaded CSV.
 6. **Understand.** The result appears as a table and, where appropriate, a chart. If execution fails, the error is sent back for up to two repair attempts.
+
+### The same flow as a decision chart
+
+```mermaid
+flowchart TD
+    Q([Question]) --> S[Build schema context<br/>tables, columns, types, row counts]
+    S --> G1[Ask the model for JSON<br/>SQL + explanation + chart]
+    G1 --> C1{Guard: one read-only<br/>SELECT or WITH?}
+    C1 -- no --> RP
+    C1 -- yes --> E[Run in DuckDB-WASM]
+    E --> OK{Did it run?}
+    OK -- yes --> OUT([Table, chart, editable SQL])
+    OK -- no --> RP{Repairs used<br/>less than 2?}
+    RP -- yes --> G1
+    RP -- no --> ERR([Show the error<br/>so you can edit the SQL])
+```
+
+### What the safety guard lets through
+
+```mermaid
+flowchart LR
+    SQL[Generated SQL] --> A{Single statement?}
+    A -- no --> X[Blocked]
+    A -- yes --> B{Starts with SELECT or WITH?}
+    B -- no --> X
+    B -- yes --> C{Free of writes, admin commands,<br/>file readers and web addresses?}
+    C -- no --> X
+    C -- yes --> OK[Allowed to run]
+```
 
 ## ✦ Example questions
 
@@ -121,6 +190,18 @@ Ask the Data includes a repeatable evaluation set of **40 questions** with hand-
 **Evaluation run:** 2 December 2026 · **Model used:** `gemini-flash-lite-latest` for all 40 questions.
 
 The unchanged score after repair is intentional to report accurately: all seven incorrect answers executed successfully, so the repair loop—which only activates for a guard or execution failure—did not trigger. The misses were mostly result-shape differences (extra columns or combined names), plus a tie-break/order mismatch and a month-label mismatch. This is a small, task-specific benchmark over Chinook, not a claim of general text-to-SQL accuracy.
+
+```mermaid
+pie showData title 40 benchmark questions
+    "Matched the reference (33)" : 33
+    "Ran, but different result shape (7)" : 7
+```
+
+| Outcome | Count | Share |
+|---|---:|---:|
+| Matched the reference rows | 33 | 82.5% |
+| Ran, but returned a different shape or order | 7 | 17.5% |
+| Failed to run | 0 | 0% |
 
 The detailed per-question results and failure notes are committed in [`eval/results.json`](eval/results.json); the gold questions are in [`eval/questions.json`](eval/questions.json).
 
@@ -191,6 +272,8 @@ ask-the-data/
 │   ├── SchemaPanel.tsx        # Database schema explorer
 │   ├── SqlBox.tsx             # Editable, highlighted SQL
 │   └── CountUp.tsx            # Animated accuracy counter
+├── docs/
+│   ├── screenshots/           # Site screenshots used in this README
 ├── docs/assets/
 │   ├── architecture.svg       # System architecture visual
 │   └── query-lifecycle.svg    # Query lifecycle visual
@@ -210,6 +293,7 @@ ask-the-data/
 ├── scripts/
 │   ├── build-data.ts          # Chinook to Parquet conversion
 │   └── eval.ts                # 40-question evaluation runner
+├── LICENSE                    # MIT licence
 ├── NOTES.md                   # Implementation decisions
 ├── PLAN.md                    # Original build plan
 └── package.json
@@ -333,9 +417,15 @@ There is no tagged GitHub release or downloadable application binary published y
 
 Ask the Data is a complete Next.js application, not a reusable JavaScript library or SDK. Its `package.json` is marked `private`, so it is not intended to be installed from npm. To run it, clone the repository and follow the local setup steps above.
 
-## ✦ Licensing notes
+## ✦ Licence
 
-No project-wide source-code licence is declared at this time. The bundled Chinook dataset carries its own MIT licence in [`public/data/LICENSE.txt`](public/data/LICENSE.txt). The copied CountUp component also retains its upstream React Bits licence notice in [`components/CountUp.tsx`](components/CountUp.tsx). These component and dataset notices are separate from the application's own source-code licensing.
+Ask the Data is released under the **[MIT License](LICENSE)**. Copyright (c) 2026 Nikhil Chandwani.
+
+| Component | Licence |
+|---|---|
+| Application source code | MIT, see [`LICENSE`](LICENSE) |
+| Chinook sample dataset | MIT, see [`public/data/LICENSE.txt`](public/data/LICENSE.txt) |
+| CountUp component | Upstream React Bits notice kept in [`components/CountUp.tsx`](components/CountUp.tsx) |
 
 ## ✦ Author
 
