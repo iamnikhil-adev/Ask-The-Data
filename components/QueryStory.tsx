@@ -82,7 +82,7 @@ export function QueryStory() {
     <section ref={root} className="border-t border-line pt-10" aria-labelledby="how">
       <div data-pin className="grid items-center gap-10 py-6 min-[900px]:min-h-[86vh] min-[900px]:grid-cols-[0.9fr_1.1fr]">
         <div>
-          <h2 id="how" className="font-display text-5xl">How it works</h2>
+          <h2 id="how" className="reveal font-display text-5xl sm:text-6xl">How it works</h2>
           <div className="relative mt-6 pl-6">
             <span aria-hidden className="absolute left-0 top-1 h-[calc(100%-0.5rem)] w-px bg-line" />
             <span aria-hidden data-rail className="absolute left-0 top-1 h-[calc(100%-0.5rem)] w-px origin-top bg-violet" />

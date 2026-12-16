@@ -20,7 +20,7 @@ function download(r: Result) {
 export function ResultTable({ result }: { result: Result }) {
   const { columns, rows, truncated } = result;
   return (
-    <div className="rise-in rounded-lg border border-line bg-card">
+    <div className="rise-in spot rounded-xl border border-line bg-card/80 backdrop-blur">
       <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2">
         <h3 className="text-sm font-semibold">
           Result <span className="font-normal text-mute">{rows.length}{truncated ? "+" : ""} {rows.length === 1 ? "row" : "rows"}</span>
