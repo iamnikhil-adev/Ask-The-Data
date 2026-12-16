@@ -4,32 +4,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* Light is the default. The .dark class on <html> (set before first paint by layout.tsx) swaps the palette. */
-/* Three style samples. [data-theme] on <html> picks the palette and fonts; "dark" class stays for the dark ones.
-   Each sample = 2 primaries (--ink/--accent family, --violet) + 1 odd colour (--odd) that only marks the few things that should pop. */
-:root, [data-theme="a"] {
-  /* A, Oxblood Noir: wine-black paper, bone ink, wine accent, mint is the odd one out */
-  --paper: #12080b; --card: #1b0d11; --ink: #f2e8da; --mute: #a8978f; --line: #3a1e25;
-  --accent: #e4566c; --on-accent: #12080b; --violet: #f2e8da; --warn: #ffb454; --hi: #8fe3c0;
-  --odd: #8fe3c0; --on-odd: #0b1f17;
-  --glow-1: color-mix(in oklab, #9b2335 46%, transparent); --glow-2: color-mix(in oklab, #5a1020 40%, transparent);
-  --base-top: #14090c; --base-bottom: #090406;
-  --fd: var(--f-bodoni); --fs: var(--f-jakarta); --fm: var(--f-jetbrains);
-  --display-weight: 500; --display-track: -0.025em; --radius: 6px; --grain: 0.07;
-  color-scheme: dark;
-}
-[data-theme="b"] {
-  /* B, Cobalt Night: ink-blue paper, periwinkle ink, cobalt accent, tangerine is the odd one out */
-  --paper: #060914; --card: #0c1226; --ink: #e9edff; --mute: #8d97bd; --line: #1f2a4d;
-  --accent: #6f8dff; --on-accent: #050816; --violet: #b9c5ff; --warn: #ff6b81; --hi: #ff9b52;
-  --odd: #ff8a3d; --on-odd: #1c0c02;
-  --glow-1: color-mix(in oklab, #2a44d6 52%, transparent); --glow-2: color-mix(in oklab, #4a2bb8 34%, transparent);
-  --base-top: #070b1b; --base-bottom: #03050d;
-  --fd: var(--f-jakarta); --fs: var(--f-quicksand); --fm: var(--f-jetbrains);
-  --display-weight: 800; --display-track: -0.045em; --radius: 18px; --grain: 0.04;
-  color-scheme: dark;
-}
-[data-theme="c"] {
-  /* C, Sage and Plum (light): pale sage paper, forest ink, plum second primary, hot pink is the odd one out */
+/* Sage and Plum (light): pale sage paper, forest ink, plum second primary, hot pink is the odd one out */
+:root {
   --paper: #e9eee5; --card: #fbfcf8; --ink: #16251d; --mute: #566a5e; --line: #cbd6c7;
   --accent: #1f5a46; --on-accent: #f6faf4; --violet: #6b2a55; --warn: #b3261e; --hi: #6b2a55;
   --odd: #ff5d8f; --on-odd: #2b0715;
@@ -127,8 +103,7 @@ body {
 
 /* ---- redesign layer ---- */
 h1, h2, .font-display { font-weight: var(--display-weight); letter-spacing: var(--display-track); }
-[data-theme="a"] .font-display { font-variation-settings: "opsz" 96; }
-[data-theme="c"] .font-display { font-variation-settings: "SOFT" 100, "WONK" 1; }
+.font-display { font-variation-settings: "SOFT" 100, "WONK" 1; }
 
 /* film grain: stops the flat gradients from looking digital */
 body::before {
@@ -156,14 +131,10 @@ body::before {
   .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
 }
 
-/* slow ticker of table names behind the hero */
-@keyframes ticker { to { transform: translateX(-50%); } }
-.ticker { display: flex; width: max-content; animation: ticker 60s linear infinite; }
-
 /* splash screen; the CSS timeout hides it even if scripts fail */
 @keyframes splash-fallback { to { visibility: hidden; opacity: 0; } }
 .splash { animation: splash-fallback .3s 5s forwards; }
 
-/* aurora blobs for sample B, soft shapes for C */
+/* soft drifting shapes */
 @keyframes drift { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(4vw,-3vh,0) scale(1.15); } }
 .blob { animation: drift 16s ease-in-out infinite; }

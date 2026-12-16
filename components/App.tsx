@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { ArrowRight, Check, Database, Loader2, Upload } from "lucide-react";
-import { StylePicker } from "./StylePicker";
 import { guard } from "@/lib/guard";
 import { schemaText, type Table } from "@/lib/schema";
 import type { Chart } from "@/lib/llm";
@@ -138,7 +137,6 @@ export default function App() {
           <span className="grid size-8 place-items-center rounded-full bg-odd text-on-odd"><Database size={16} aria-hidden /></span>
           Ask the Data
         </p>
-        <StylePicker />
       </header>
 
       <section className="pt-14 sm:pt-20">

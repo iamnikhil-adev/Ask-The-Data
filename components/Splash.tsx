@@ -4,7 +4,7 @@ import gsap from "gsap";
 
 const WORD = "Ask the Data";
 
-/** Intro shown once per visit. Each style sample enters and leaves differently: A drops a curtain, B counts up in a ring, C blooms from a dot. */
+/** Intro shown once per visit. The wordmark rises letter by letter while a bar fills, then the screen lifts away with a rounded edge. */
 export function Splash() {
   const root = useRef<HTMLDivElement>(null);
   const [gone, setGone] = useState(false);
@@ -14,17 +14,14 @@ export function Splash() {
     const seen = sessionStorage.getItem("atd-splash") && !location.search.includes("splash");
     if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.style.display = "none"; return; }
     sessionStorage.setItem("atd-splash", "1");
-    const theme = document.documentElement.dataset.theme ?? "a";
     const q = gsap.utils.selector(el);
     const tl = gsap.timeline({ onComplete: () => setGone(true) });
     gsap.set(el, { clipPath: "inset(0 0 0 0)" });
-    tl.from(q("[data-ch]"), { yPercent: 110, rotate: theme === "c" ? 6 : 0, opacity: 0, duration: 0.8, stagger: 0.04, ease: "expo.out" })
+    tl.from(q("[data-ch]"), { yPercent: 110, rotate: 6, opacity: 0, duration: 0.8, stagger: 0.04, ease: "expo.out" })
       .from(q("[data-mark]"), { scale: 0, duration: 0.6, ease: "back.out(2.4)" }, 0.1)
       .to(q("[data-bar]"), { scaleX: 1, duration: 1.1, ease: "power2.inOut" }, 0.2)
       .fromTo(q("[data-count]"), { textContent: 0 }, { textContent: 100, duration: 1.1, ease: "power2.inOut", snap: { textContent: 1 } }, 0.2);
-    if (theme === "a") tl.to(el, { yPercent: -100, duration: 0.9, ease: "expo.inOut" }, "+=0.15");
-    else if (theme === "b") tl.to(el, { clipPath: "circle(0% at 50% 50%)", duration: 0.9, ease: "expo.inOut" }, "+=0.15");
-    else tl.to(el, { clipPath: "inset(0 0 100% 0 round 0 0 40vw 40vw)", duration: 0.9, ease: "expo.inOut" }, "+=0.15");
+    tl.to(el, { clipPath: "inset(0 0 100% 0 round 0 0 40vw 40vw)", duration: 0.9, ease: "expo.inOut" }, "+=0.15");
     return () => { tl.revert(); };
   }, []);
 
