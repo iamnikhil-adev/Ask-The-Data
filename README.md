@@ -10,7 +10,9 @@
 ### Ask questions in plain English. Get SQL, results, and a chart.
 
 <p>
-  <a href="https://ask-the-data-omega.vercel.app"><strong>Live application ↗</strong></a>
+  <a href="https://ask-the-data-omega.vercel.app"><strong>Live preview ↗</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://ask-the-data-omega.vercel.app/?splash=1">Preview the splash screen ↗</a>
   &nbsp;·&nbsp;
   <a href="https://github.com/iamnikhil-adev/ask-the-data">Source code</a>
 </p>
@@ -429,10 +431,14 @@ Ask the Data is released under the **[MIT License](LICENSE)**. Copyright (c) 202
 
 ## ✦ Author
 
-**Nikhil Chandwani** — creator and sole author of Ask the Data.
+**Built by [Nikhil Chandwani](https://github.com/iamnikhil-adev)**, creator and sole author of Ask the Data.
 
-- GitHub: [@iamnikhil-adev](https://github.com/iamnikhil-adev)
-- LinkedIn: [Nikhil Chandwani](https://www.linkedin.com/in/nikhil-chandwani/)
+<p>
+  <a href="https://www.linkedin.com/in/nikhil-chandwani/"><img src="https://img.shields.io/badge/LinkedIn-Nikhil%20Chandwani-0a66c2?logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
+  <a href="https://www.instagram.com/i.am.nikhil._/"><img src="https://img.shields.io/badge/Instagram-i.am.nikhil._-e4405f?logo=instagram&logoColor=white" alt="Instagram" /></a>
+  <a href="mailto:chandwani.n.m@gmail.com"><img src="https://img.shields.io/badge/Email-chandwani.n.m%40gmail.com-ea4335?logo=gmail&logoColor=white" alt="Email" /></a>
+  <a href="https://github.com/iamnikhil-adev"><img src="https://img.shields.io/badge/GitHub-iamnikhil--adev-181717?logo=github&logoColor=white" alt="GitHub" /></a>
+</p>
 
 ---
 
@@ -440,6 +446,6 @@ Ask the Data is released under the **[MIT License](LICENSE)**. Copyright (c) 202
 
 **Ask better questions. Understand your data.**
 
-[Launch Ask the Data ↗](https://ask-the-data-omega.vercel.app)
+[Live preview ↗](https://ask-the-data-omega.vercel.app) &nbsp;·&nbsp; [Splash screen ↗](https://ask-the-data-omega.vercel.app/?splash=1)
 
 </div>

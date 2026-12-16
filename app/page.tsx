@@ -1,3 +1,4 @@
+import { Footer } from "@/components/Footer";
 import { Splash } from "@/components/Splash";
 import { Backdrop } from "@/components/Backdrop";
 import App from "@/components/App";
@@ -14,9 +15,7 @@ export default function Home() {
       <div className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
         <QueryStory />
         <Accuracy r={results as Results} />
-        <footer className="reveal mt-12 border-t border-line pt-6 text-sm text-mute">
-          Chinook is a sample database of a fictional music store.
-        </footer>
+        <Footer />
       </div>
     </main>
   );

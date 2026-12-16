@@ -4,15 +4,26 @@ import gsap from "gsap";
 
 const WORD = "Ask the Data";
 
-/** Intro shown once per visit. The wordmark rises letter by letter while a bar fills, then the screen lifts away with a rounded edge. */
+export const REPLAY_EVENT = "atd:replay-splash";
+
+/** Intro shown once per visit (or on ?splash=1, or when the footer button asks for a replay). The wordmark rises letter by letter while a bar fills, then the screen lifts away with a rounded edge. */
 export function Splash() {
   const root = useRef<HTMLDivElement>(null);
   const [gone, setGone] = useState(false);
+  const [run, setRun] = useState(0); // 0 is the first visit; each replay adds one
 
   useEffect(() => {
-    const el = root.current!;
-    const seen = sessionStorage.getItem("atd-splash") && !location.search.includes("splash");
+    const replay = () => { setGone(false); setRun((n) => n + 1); };
+    addEventListener(REPLAY_EVENT, replay);
+    return () => removeEventListener(REPLAY_EVENT, replay);
+  }, []);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const seen = run === 0 && sessionStorage.getItem("atd-splash") && !location.search.includes("splash");
     if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.style.display = "none"; return; }
+    el.style.display = "";
     sessionStorage.setItem("atd-splash", "1");
     const q = gsap.utils.selector(el);
     const tl = gsap.timeline({ onComplete: () => setGone(true) });
@@ -23,7 +34,7 @@ export function Splash() {
       .fromTo(q("[data-count]"), { textContent: 0 }, { textContent: 100, duration: 1.1, ease: "power2.inOut", snap: { textContent: 1 } }, 0.2);
     tl.to(el, { clipPath: "inset(0 0 100% 0 round 0 0 40vw 40vw)", duration: 0.9, ease: "expo.inOut" }, "+=0.15");
     return () => { tl.revert(); };
-  }, []);
+  }, [run]);
 
   if (gone) return null;
   return (

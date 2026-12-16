@@ -138,3 +138,17 @@ body::before {
 /* soft drifting shapes */
 @keyframes drift { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(4vw,-3vh,0) scale(1.15); } }
 .blob { animation: drift 16s ease-in-out infinite; }
+
+/* footer: the name sweeps in with a plum-to-pink gradient when it scrolls into view, and again on hover */
+@keyframes sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.byline {
+  display: inline-block; color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(90deg, var(--ink) 0 40%, var(--odd) 50%, var(--violet) 60%, var(--ink) 70% 100%);
+  background-size: 300% 100%; background-position: 0 0; transition: background-position .9s cubic-bezier(.22, 1, .36, 1);
+}
+.byline:hover, .byline:focus-visible { background-position: 100% 0; }
+@supports (animation-timeline: view()) {
+  .byline { animation: sweep linear both; animation-timeline: view(); animation-range: entry 20% entry 100%; }
+}
+.link-sweep { background: linear-gradient(var(--odd), var(--odd)) 0 100% / 0 2px no-repeat; padding-bottom: 2px; transition: background-size .35s cubic-bezier(.22, 1, .36, 1); }
+.link-sweep:hover, .link-sweep:focus-visible { background-size: 100% 2px; }
