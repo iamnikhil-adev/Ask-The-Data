@@ -20,7 +20,7 @@ export function ResultChart({ result, chart }: { result: Result; chart: Chart })
   const tip = <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 8, color: "var(--ink)" }} cursor={{ fill: "var(--line)", opacity: 0.4 }} />;
   const many = data.length > 8;
   return (
-    <div className="rise-in rounded-lg border border-line bg-card p-4" style={{ animationDelay: "120ms" }}>
+    <div className="rise-in spot rounded-xl border border-line bg-card/80 p-4" style={{ animationDelay: "120ms" }}>
       <h3 className="mb-3 text-sm font-semibold">{chart.y} by {chart.x}</h3>
       <div role="img" aria-label={`${chart.type} chart of ${chart.y} by ${chart.x}`}>
         <ResponsiveContainer width="100%" height={280}>

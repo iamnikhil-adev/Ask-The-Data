@@ -29,7 +29,7 @@ export function Accuracy({ r }: { r: Results }) {
     <section ref={root} className="mt-12 border-t border-line pt-10" aria-labelledby="acc">
       <div className="grid gap-10 md:grid-cols-[1fr_1.2fr] md:items-end">
         <div>
-          <h2 id="acc" className="font-display text-5xl">How accurate is it?</h2>
+          <h2 id="acc" className="reveal font-display text-5xl sm:text-6xl">How accurate is it?</h2>
           <p className="mt-4 font-display text-8xl leading-none text-accent"><CountUp to={pct(r.first_try ?? 0)} mode="roll" easing="spring" duration={1.6} suffix="%" /></p>
           <p className="mt-3 max-w-md text-mute">
             right on the first try, across {r.n} test questions with hand-written correct queries. A question counts as right when the AI&apos;s query returns the same rows. After auto-fix: {pct(r.after_repair ?? 0)}%.

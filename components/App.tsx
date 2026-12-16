@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
-import { ArrowRight, Check, Loader2, Moon, Sun, Upload } from "lucide-react";
+import { ArrowRight, Check, Database, Loader2, Upload } from "lucide-react";
+import { StylePicker } from "./StylePicker";
 import { guard } from "@/lib/guard";
 import { schemaText, type Table } from "@/lib/schema";
 import type { Chart } from "@/lib/llm";
@@ -120,21 +121,11 @@ export default function App() {
     }
   }
 
-  /** The new theme spreads out in a circle from the button. Falls back to an instant switch without View Transitions or with reduced motion. */
-  const toggleTheme = (e: React.MouseEvent) => {
-    const flip = () => {
-      const dark = document.documentElement.classList.toggle("dark");
-      localStorage.setItem("atd-theme", dark ? "dark" : "light");
-    };
-    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return flip();
-    const { clientX: x, clientY: y } = e;
-    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    document.startViewTransition(flip).ready.then(() =>
-      document.documentElement.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-        { duration: 650, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" },
-      ),
-    );
+  /** Lets the card light up under the pointer. */
+  const spot = (e: React.PointerEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
   };
 
   const step = phase === "writing" ? 0 : phase === "running" ? 1 : 2;
@@ -142,15 +133,16 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
     <div className="mx-auto w-full max-w-5xl px-4 pb-16 pt-6 sm:px-6">
-      <header className="flex items-center justify-between">
-        <p className="font-display text-2xl">Ask the Data</p>
-        <button onClick={toggleTheme} aria-label="Switch light and dark theme" className="group rounded-md border border-line p-2 transition-colors hover:border-accent hover:bg-card">
-          <Moon size={16} className="transition-transform duration-500 group-hover:-rotate-12 dark:hidden" aria-hidden /><Sun size={16} className="hidden transition-transform duration-500 group-hover:rotate-90 dark:block" aria-hidden />
-        </button>
+      <header className="sticky top-0 z-40 -mx-4 flex items-center justify-between px-4 py-4 backdrop-blur-md sm:-mx-6 sm:px-6">
+        <p className="flex items-center gap-2.5 font-display text-2xl">
+          <span className="grid size-8 place-items-center rounded-full bg-odd text-on-odd"><Database size={16} aria-hidden /></span>
+          Ask the Data
+        </p>
+        <StylePicker />
       </header>
 
       <section className="pt-14 sm:pt-20">
-        <h1 className="font-display text-5xl leading-[1.05] sm:text-7xl">
+        <h1 className="font-display text-6xl leading-[0.98] sm:text-8xl">
           {"Ask your data a question.".split(" ").map((w, i) => (
             <motion.span key={i} className="inline-block" initial={{ opacity: 0, y: 24, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.7, delay: 0.08 * i, ease: [0.22, 1, 0.36, 1] }}>
               {w}&nbsp;
@@ -161,7 +153,7 @@ export default function App() {
 
         <motion.form initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.6, ease: [0.22, 1, 0.36, 1] }} onSubmit={(e) => { e.preventDefault(); ask(question); }} className="mt-8">
           <label htmlFor="q" className="sr-only">Your question</label>
-          <div className="rounded-xl border-2 border-ink bg-card shadow-[0_0_0_0_var(--accent)] transition-[border-color,box-shadow] duration-300 focus-within:border-accent focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--accent)_22%,transparent)]">
+          <div onPointerMove={spot} className="spot rounded-xl border border-ink/40 bg-card/80 shadow-[0_30px_80px_-50px_var(--accent)] backdrop-blur transition-[border-color,box-shadow] duration-300 focus-within:border-accent focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--accent)_22%,transparent)]">
             <textarea
               id="q" rows={2} maxLength={500} value={question} onChange={(e) => setQuestion(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(question); } }}
@@ -172,7 +164,7 @@ export default function App() {
               <span className="text-sm text-mute" aria-live="polite">
                 {dbError ? <span className="text-warn">The database could not start: {dbError}</span> : ready ? `Database ready, ${tables.filter((t) => t.name !== "uploaded").length} tables` : "Loading the database…"}
               </span>
-              <button type="submit" disabled={!ready || busy || !question.trim()} className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 font-semibold text-on-accent transition-transform hover:-translate-y-px active:scale-95 disabled:opacity-50 disabled:hover:translate-y-0">
+              <button type="submit" disabled={!ready || busy || !question.trim()} className="inline-flex items-center gap-2 rounded-lg bg-odd px-5 py-2 font-semibold text-on-odd transition-transform hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-8px_var(--odd)] active:scale-95 disabled:opacity-50 disabled:hover:translate-y-0">
                 {busy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <ArrowRight size={16} aria-hidden />} Ask
               </button>
             </div>
@@ -216,22 +208,22 @@ export default function App() {
             <motion.div key="progress" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
               <ol className="flex flex-wrap gap-x-5 gap-y-1 text-sm" aria-label="Progress">
                 {STEPS.map((s, i) => (
-                  <li key={s} className={`inline-flex items-center gap-1.5 transition-colors duration-300 ${i === step ? "font-semibold text-accent" : i < step ? "text-mute" : "text-mute opacity-60"}`}>
+                  <li key={s} className={`inline-flex items-center gap-1.5 transition-colors duration-300 ${i === step ? "font-semibold text-ink" : i < step ? "text-mute" : "text-mute opacity-60"}`}>
                     {i < step ? (
                       <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 22 }}><Check size={13} aria-hidden /></motion.span>
                     ) : i === step ? (
-                      <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60" /><span className="relative inline-flex size-2 rounded-full bg-accent" /></span>
+                      <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-odd opacity-60" /><span className="relative inline-flex size-2 rounded-full bg-odd" /></span>
                     ) : null}
-                    {s}{i === step ? "…" : ""}
+                    {s}{i === step ? <span className="caret" aria-hidden /> : ""}
                   </li>
                 ))}
               </ol>
               <div className="mt-3 h-1 overflow-hidden rounded-full bg-line">
-                <motion.div className="h-full rounded-full bg-accent" initial={{ width: "4%" }} animate={{ width: step === 0 ? "45%" : "85%" }} transition={{ duration: step === 0 ? 2.5 : 0.8, ease: "easeOut" }} />
+                <motion.div className="h-full rounded-full bg-odd" initial={{ width: "4%" }} animate={{ width: step === 0 ? "45%" : "85%" }} transition={{ duration: step === 0 ? 2.5 : 0.8, ease: "easeOut" }} />
               </div>
               {!sql && (
                 <div className="mt-5 grid gap-2" aria-hidden>
-                  {[90, 70, 80].map((w, i) => <div key={i} className="h-4 animate-pulse rounded bg-line" style={{ width: `${w}%`, animationDelay: `${i * 120}ms` }} />)}
+                  {[90, 70, 80].map((w, i) => <div key={i} className="shimmer h-4 rounded" style={{ width: `${w}%`, animationDelay: `${i * 120}ms` }} />)}
                 </div>
               )}
             </motion.div>

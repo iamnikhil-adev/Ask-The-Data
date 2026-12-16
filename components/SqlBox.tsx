@@ -28,7 +28,7 @@ export function SqlBox({ value, onChange, onRun, busy }: { value: string; onChan
     setTimeout(() => setCopied(false), 1500);
   };
   return (
-    <div className="rounded-lg border border-line bg-card">
+    <div className="spot rounded-xl border border-line bg-card/80 backdrop-blur">
       <div className="flex items-center justify-between border-b border-line px-4 py-2">
         <h3 className="text-sm font-semibold">SQL <span className="font-normal text-mute">(you can edit it)</span></h3>
         <div className="flex gap-2">
