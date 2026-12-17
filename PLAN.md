@@ -66,7 +66,7 @@ When you do interrupt: one short, specific question, and say what you already tr
 2. `git init -b main` (if not already a repo).
 3. Dependencies: `npm i @duckdb/duckdb-wasm recharts motion lucide-react`
    and dev: `npm i -D @duckdb/node-api` (only for scripts and tests, never in the browser).
-4. `.gitignore` must include: `.env*`, `.vercel`, `.claude/`, `node_modules`, `.next`,
+4. `.gitignore` must include: `.env*`, `.vercel`, `node_modules`, `.next`,
    `tsconfig.tsbuildinfo`, `next-env.d.ts`, `scripts/raw/`.
 5. Copy the two API keys from DiagramGen without printing them (Git Bash):
    `grep -E '^(GEMINI|GROQ)_API_KEY=' ../DiagramGen/.env.local > .env.local`
